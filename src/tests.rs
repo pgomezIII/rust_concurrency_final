@@ -309,3 +309,20 @@ fn compare_solution_with_baseline() {
         100.0 * (baseline - candidate) / baseline
     );
 }
+
+#[test] //Test to check if jobs execute concurrently
+fn workers_execute_concurrently() {
+    let result = run_tasks(tasks(8, 10), Duration::ZERO);
+
+    assert_eq!(result.counters.completed, 8);
+
+    let overlap = result.tasks.iter().any(|a| {
+        result.tasks.iter().any(|b| {
+            a.id != b.id
+                && a.start < b.finish
+                && b.start < a.finish
+        })
+    });
+
+    assert!(overlap, "Workers are not executing concurrently");
+}

@@ -68,3 +68,67 @@ After running the tests and comparing the performance, I now have a better under
 # 4. Reflection
 
 I learned that just because the program completes all its jobs does not mean it is working correctly or efficiently. Running the original program before making any changes gives me something to compare against as I fix the issues.
+
+
+## Cycle 2
+
+# 0. Perplexity
+
+The program took a while to complete even with the original solution barely being an improvement to the baseline even though there are eight worker threads. The concern was that it felt as there was only one worker on the jobs instead of all eight.
+
+# 1. Comprehension
+
+We know that the threads are not working concurrently and instead only one thread works on one job until completion until starting the next one. They should all be working at the same time.
+
+Looking at the run_worker function in solution.rs, the mutex was being locked inside the while let statement.
+
+# 2. Engagement
+
+--Attempt 1--
+
+We first start by looking at the worker function to understand how the workers receive and execute jobs.
+
+--Consultation 1--
+
+I asked ChatGPT about the mutex inside the while let statement. I learned that the mutex guard can remain active throughout the loop body, this keeps the mutex locked while the single worker executes its job preventing other workers from receiving jobs.
+
+To fix this we could receive the job separately so that the mutex can be released before the job begins executing.
+
+--Implementation 1--
+
+Before making changes to solution.rs, we added a new test called workers_execute_concurrently to test.rs.
+
+The test creates eight jobs and checks whether the execution times of any two jobs overlap.
+
+I ran the test using: cargo test workers_execute_concurrently -- --nocapture
+
+The test failed with the message "Workers are not executing concurrently." The jobs were able to complete, but they executed one at a time and took around 162 ms to finish.
+
+--Attempt 2--
+
+I changed the while let statement in the run_worker function to a loop and placed the code that receives the job inside a separate block. I also used a match statement to check whether a job was received or the channel was disconnected.
+
+--Implementation 2--
+
+After making the changes, I ran the same test again.
+
+This time, the test passed and all eight workers were able to start their jobs before the first job finished.
+
+Results:
+
+Before: 162 ms
+After: 37 ms
+Time reduction: 77.16%
+Test result: Passed
+
+# 3. Discourse
+
+The issue was that the mutex was being held for longer than necessary. Since the mutex was basically locked during job execution the other workers could not receive their own jobs.
+
+By receiving the job separately, the mutex releases before the worker starts a job, which allows other workers to start their own.
+
+The new test confirms the issue as well as the fix and improved completion time.
+
+# 4. Reflection
+
+I learned that just because multiple threads are created does not mean they will execute concurrently. The way mutexes are used can affect how much work the threads are able to do at the same time. Limiting how long the mutex is locked is also important as for this system, we need them to only receive a job, not the full execution of it. Also adding a test before making changes to the code is useful by helping confirm the problem as well as seeing the fix and changes after resolving the problem.
