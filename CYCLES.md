@@ -278,15 +278,134 @@ I also learned that the conditions used to shut down a multithreaded program are
 
 # 0. Perplexity
 
+After fixing all the original failed test, there is now great improved performance with the program completing the jobs in around 40 second instead of 201 seconds. However, the comparison test showed that the solution was still performing almost the same as the baseline.
 
+I want to find a way to improve the sheduling algorithm so that the solution could complete the jobs faster.
 
 # 1. Comprehension
 
+I looked at the pop function in solution.rs and noticed that the program uses FIFO scheduling. The function only checks the first job in the queue. If that job does not fit within the available resources, the remaining jobs have to wait.
 
+This can cause available worker slots and budget to go unused, even when other jobs in the queue could be executed.
+
+According to CLIENT.md, the scheduling policy is allowed to return jobs in a different order as long as the resource limits are respected and every job is completed.
 
 # 2. Engagement
 
+--Attempt 1--
 
+I looked through the pop function to understand how the program selects the next job. I noticed that it only checks the first job instead of checking whether any of the other waiting jobs fit.
+
+--Consultation 1--
+
+I consulted ChatGPT about ways to improve the scheduling algorithm. I learned that the issue is known as head-of-line blocking.
+
+One possible solution is to use first-fit scheduling, which searches through the queue and selects the first job that fits within the available resources.
+
+I also learned that this approach could cause jobs with higher costs to wait longer, which is something to consider when evaluating the results.
+
+--Implementation 1--
+
+I added a new test called scheduler_avoids_head_of_line_blocking to test.rs. The test checks whether the scheduler can select a job costing 10 units when the first two jobs cost 35 units and only 30 units of budget are available.
+
+--Attempt 2--
+
+I changed the pop function in solution.rs to use first-fit scheduling instead of FIFO. Rather than only checking the first job, the function now searches through the queue and selects the first job that fits within the available resources.
+
+--Implementation 2--
+
+After making the changes, I ran the new test using:
+
+cargo test scheduler_avoids_head_of_line_blocking -- --nocapture
+
+The test passed, which showed that the scheduler could select a job even when the first job in the queue did not fit.
+
+I then ran all the tests using:
+
+cargo test --all-targets
+
+The results were: 21 passed, 0 failed, 1 ignored
+
+Since all the tests passed, I ran the comparison test to see whether first-fit scheduling improved the overall completion time.
+
+The results were:
+Baseline: 41.200 seconds
+Solution: 43.299 seconds
+Time saved: -5.09%
+
+Although the new scheduling algorithm passed all the tests, it took longer to complete the jobs than the baseline. This was not the result I expected, so I wanted to investigate why the performance decreased.
+
+--Attempt 3--
+
+Since the first comparison showed that first-fit scheduling was slower than the baseline, I decided to run the comparison test two more times to see if the results would be consistent.
+
+The results were:
+
+Run 2:
+Baseline: 39.650 seconds
+Solution: 39.075 seconds
+Time saved: +1.45%
+
+Run 3:
+Baseline: 41.374 seconds
+Solution: 43.778 seconds
+Time saved: -5.81%
+
+--Consultation 2--
+I consulted ChatGPT about why first-fit scheduling might be performing worse than FIFO.
+
+One possible reason is that jobs with lower costs can repeatedly move ahead of jobs with higher costs. This could cause more expensive jobs to accumulate toward the end of the workload.
+
+Another possible solution is best-fit scheduling, which prioritizes the job that uses the most available budget without exceeding the resource limits.
+
+--Implementation 3--
+
+I added another test called scheduler_selects_best_fit to tests.rs. This test checks whether the scheduler selects the job with the highest cost that fits within the available budget.
+
+I then modified the pop function in solution.rs to use best-fit scheduling. Instead of selecting the first job that fits, the function searches through the queue and selects the job with the highest cost that fits.
+
+--Attempt 4--
+
+After making the changes, I ran the tests again, and they passed.
+I then ran the comparison test to see whether best-fit scheduling improved the completion time.
+
+The results were:
+Baseline: 38.608 seconds
+Solution: 40.595 seconds
+Time saved: -5.15%
+
+Although best-fit scheduling passed the correctness tests, the first comparison showed that it was slower than the baseline. I decided to run additional comparisons before determining whether this scheduling algorithm was worth keeping.
+
+--Implementation 4--
+
+I ran the comparison test two more times to determine whether best-fit scheduling could provide a consistent improvement.
+The results were:
+
+Run 2:
+Baseline: 39.273 seconds
+Solution: 36.899 seconds
+Time saved: +6.04%
+
+Run 3:
+Baseline: 39.167 seconds
+Solution: 36.867 seconds
+Time saved: +5.87%
+
+We can see that Best-fit performed better than the baseline in two out of three runs. It also performed better than first-fit scheduling.
+
+--Attempt 5--
+
+Although best-fit scheduling showed an improvement over the baseline, I wanted to see if the completion time could be improved further.
+
+I noticed that both first-fit and best-fit scheduling consider the available resources but do not consider how long each job takes to execute.
+
+--Consultation 3--
+
+I consulted ChatGPT about other scheduling algorithms that could improve the overall completion time.
+
+One possible solution is Longest Job First, which prioritizes the job with the longest execution duration that fits within the available resources.
+
+The idea is to prevent longer jobs from accumulating toward the end of the workload. I decided to test this approach and compare its performance with the previous scheduling algorithms.
 
 # 3. Discourse
 

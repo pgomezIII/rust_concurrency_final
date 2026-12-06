@@ -357,3 +357,61 @@ fn manager_survives_idle_periods() {
     assert_eq!(result.counters.cpu_reserved, 0);
     assert_eq!(result.counters.workers_reserved, 0);
 }
+
+#[test] //Check if the scheduler can select a job costing 10 units when first two jobs costing 35 units and only 30 units are available.
+fn scheduler_avoids_head_of_line_blocking() {
+    let mut policy = Solution::default();
+
+    let jobs = tasks(3, 35);
+
+    for mut task in jobs {
+        if task.id == 3 {
+            task.cpu_cost = 10;
+        }
+
+        policy.push(WaitingTask {
+            task,
+            arrived_at: Duration::ZERO,
+        });
+    }
+
+    let free = Capacity {
+        slots: 6,
+        budget: 30,
+    };
+
+    let selected = policy.pop(free, Duration::ZERO);
+
+    assert!(selected.is_some());
+    assert_eq!(selected.unwrap().task.id, 3);
+    assert_eq!(policy.len(), 2);
+}
+
+#[test] // Test highest job cost that fits
+fn scheduler_selects_best_fit() {
+    let mut policy = Solution::default();
+
+    let jobs = tasks(3, 10);
+
+    for mut task in jobs {
+        if task.id == 2 {
+            task.cpu_cost = 35;
+        }
+
+        policy.push(WaitingTask {
+            task,
+            arrived_at: Duration::ZERO,
+        });
+    }
+
+    let free = Capacity {
+        slots: 4,
+        budget: 40,
+    };
+
+    let selected = policy.pop(free, Duration::ZERO);
+
+    assert!(selected.is_some());
+    assert_eq!(selected.unwrap().task.id, 2);
+    assert_eq!(policy.len(), 2);
+}

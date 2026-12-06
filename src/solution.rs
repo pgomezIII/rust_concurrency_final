@@ -20,13 +20,19 @@ impl Policy for Solution {
     }
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
-        if self.q.is_empty() {
-            return None;
+        let mut best = None;
+        let mut best_cost = 0;
+
+        for (i, job) in self.q.iter().enumerate() {
+            if f.fits(job) {
+                if best.is_none() || job.task.cpu_cost > best_cost {
+                    best = Some(i);
+                    best_cost = job.task.cpu_cost;
+                }
+            }
         }
-        if f.fits(&self.q[0]) {
-            return self.q.pop_front();
-        }
-        None // front job doesnt fit so everybody waits. NO CUTTING
+
+        self.q.remove(best?)
     }
 
     fn len(&self) -> usize {
