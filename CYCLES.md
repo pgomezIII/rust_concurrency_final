@@ -407,11 +407,68 @@ One possible solution is Longest Job First, which prioritizes the job with the l
 
 The idea is to prevent longer jobs from accumulating toward the end of the workload. I decided to test this approach and compare its performance with the previous scheduling algorithms.
 
+--Attempt 6--
+
+After implementing Longest Job First, I ran the new scheduling test and the full test suite. The tests passed, showing that the new scheduling algorithm worked without introducing any new correctness issues.
+I then ran the comparison test to determine whether prioritizing longer jobs improved the overall completion time.
+
+The results were:
+Baseline: 41.634 seconds
+Solution: 45.829 seconds
+Time saved: -10.08%
+
+Although the scheduling algorithm worked correctly, the first comparison showed a decrease in performance. I decided to run two additional comparisons to determine whether the results were consistent.
+
+--Implementation 6--
+
+I ran the comparison test two more times to determine whether Longest Job First would provide better results.
+The results were:
+
+Run 2:
+Baseline: 39.924 seconds
+Solution: 43.155 seconds
+Time saved: -8.09%
+
+Run 3:
+Baseline: 37.587 seconds
+Solution: 40.640 seconds
+Time saved: -8.12%
+
+Longest Job First performed worse than the baseline in all three comparisons. After reviewing the results from all three scheduling algorithms, I determined that best-fit provided the best overall performance in my experiments.
+
+--Attempt 7--
+After reviewing the performance results, I decided to return to best-fit scheduling because it provided the best overall improvement.
+I restored the previous best-fit implementation in solution.rs and replaced the Longest Job First test with the previous best-fit test in tests.rs.
+
+--Implementation 7--
+
+After restoring best-fit scheduling, I ran the tests again to make sure the program still worked correctly and that none of the previous fixes were affected.
+All the tests passed, confirming that restoring best-fit did not affect any of the previous fixes. I decided to keep best-fit as the final scheduling algorithm.
+
 # 3. Discourse
 
+During this cycle, I experimented with three different scheduling algorithms to improve the overall completion time.
 
+These are the average performance results:
+
+Scheduling Algorithm        Performance
+------------------------------------------------
+First-fit                   -3.21%
+Best-fit                    +2.30%
+Longest Job First           -8.80%
+
+First-fit allowed jobs to move ahead when the first job in the queue did not fit, but it did not improve the overall completion time on average.
+
+Longest Job First prioritized jobs based on their execution duration, but it performed worse than the baseline in all three comparisons.
+
+Best-fit provided the best average results by prioritizing jobs with the highest resource cost that fit within the available budget. Based on these results, I decided to use best-fit as my final scheduling algorithm.
 
 # 4. Reflection
 
+I learned that changing a scheduling algorithm does not always result in better performance, even when the algorithm seems like a good solution.
 
+I also learned the importance of running performance tests multiple times instead of relying on a single result. Best-fit performed worse in its first comparison but performed better in the next two.
+Testing different approaches helped me understand the advantages and disadvantages of each scheduling algorithm. It also helped me make a decision based on actual results rather than assumptions.
+
+Although best-fit only provided a small improvement over the corrected baseline, the combination of the previous concurrency fixes and scheduling changes significantly improved the program compared to its original implementation.
 

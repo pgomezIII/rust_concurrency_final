@@ -387,7 +387,8 @@ fn scheduler_avoids_head_of_line_blocking() {
     assert_eq!(policy.len(), 2);
 }
 
-#[test] // Test highest job cost that fits
+
+#[test]
 fn scheduler_selects_best_fit() {
     let mut policy = Solution::default();
 
