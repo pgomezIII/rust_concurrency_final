@@ -472,3 +472,107 @@ Testing different approaches helped me understand the advantages and disadvantag
 
 Although best-fit only provided a small improvement over the corrected baseline, the combination of the previous concurrency fixes and scheduling changes significantly improved the program compared to its original implementation.
 
+## Cycle 6 - Validation
+
+# 0. Perplexity
+
+After fixing the original issues and experimenting with different scheduling algorithms, I wanted to make sure that the final implementation met all the client's requirements.
+
+# 1. Comprehension
+
+I reviewed the changes made throughout the previous cycles and identified the main improvements:
+
+Fixed the worker concurrency issue.
+Fixed the budget reservation issue.
+Fixed the premature termination issue.
+Improved the scheduling algorithm using best-fit.
+Added tests to verify the changes.
+
+The final program should complete all 1000 jobs, respect the worker and budget limits, release all reserved resources, and improve the overall completion time compared to the original implementation.
+
+# 2. Engagement
+
+--Attempt 1--
+
+I reviewed CLIENT.md and the changes made to solution.rs and tests.rs to make sure the final implementation followed the client's requirements.
+
+--Consultation 1--
+
+I consulted ChatGPT about how to perform the final validation of the program.
+
+I decided to run the full test suite, execute the complete workload, compare the final implementation against the baseline, and verify that only the permitted files were modified.
+
+--Implementation 1--
+
+I ran the full test suite in both debug and release mode to verify that the final implementation worked correctly.
+All 22 regular tests passed with no failures. The comparison test was ignored by default and was executed separately.
+These results confirmed that the original failing tests had been resolved and that the tests I added throughout the project also passed.
+
+--Attempt 2--
+
+I ran the complete workload using cargo run --release to determine how much the program had improved.
+
+--Implementation 2--
+
+The final workload produced the following results:
+
+Completed jobs: 1000
+Completion time: 38.67 seconds
+Average wait: 9361.42 ms
+Average turnaround: 9570.29 ms
+Peak reserved slots: 8/8
+Peak budget: 100/100
+Final reserved slots: 0
+Final budget: 0
+
+All 1000 jobs were completed successfully without exceeding the available resource budget.
+
+Compared to the original completion time of 201.01 seconds, the final implementation showed a reduction of approximately 80.76%. The average waiting time and turnaround time were also significantly reduced.
+
+Although the original and final runs used separately generated workloads, the results show a significant improvement in the overall performance.
+
+--Attempt 3--
+
+I ran one final comparison between the baseline and the solution to verify the performance of the best-fit scheduling algorithm.
+
+--Implementation 3--
+
+The final comparison produced the following results:
+
+Baseline: 39.640 seconds
+Solution: 36.759 seconds
+Time saved: 7.27%
+
+I combined these results with the previous three best-fit comparisons.
+
+The average baseline completion time was 39.172 seconds, while the average solution completion time was 37.780 seconds. This resulted in an average performance improvement of approximately 3.55%.
+
+Best-fit performed better than the baseline in three out of four comparisons.
+
+# 3. Discourse
+
+Throughout this project, I identified and resolved several issues that affected both the correctness and performance of the program.
+
+The first major issue was that the workers were holding the receiver lock while executing jobs, which prevented them from working concurrently. Fixing this issue allowed multiple workers to execute jobs at the same time.
+
+The second issue involved resource reservation. By reserving the budget when jobs were dispatched, the program was able to prevent jobs from exceeding the available resources.
+
+The third issue caused the manager to terminate before all jobs had arrived. Changing the termination condition allowed the program to continue accepting jobs until the producer was finished.
+
+Finally, I experimented with first-fit, best-fit, and Longest Job First scheduling. Based on the comparison results, I selected best-fit as the final scheduling algorithm.
+
+The final implementation completed all 1000 jobs, respected the resource limits, and passed all the tests.
+
+# 4. Reflection
+
+This project helped me gain a better understanding of concurrency, synchronization, resource management, and scheduling.
+
+One of the most important things I learned was how a small mistake, such as holding a lock longer than necessary, could have a major impact on the performance of a program.
+
+I also learned that a program can appear to work correctly while still having problems that only become noticeable under certain conditions. Adding tests helped me identify these problems and verify that my changes resolved them.
+
+Experimenting with different scheduling algorithms showed me that an approach that seems better in theory does not always produce better results. Running multiple comparisons helped me make a decision based on actual performance rather than assumptions.
+
+Using the cycle process allowed me to break the project into smaller problems instead of trying to fix everything at once. Consulting ChatGPT also helped me understand the issues, explore possible solutions, and develop tests to verify the changes.
+
+Overall, I was able to resolve the original issues and significantly improve the performance of the program while meeting the client's requirements.
