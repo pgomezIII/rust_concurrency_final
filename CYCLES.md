@@ -235,6 +235,30 @@ The test passed, and all five jobs were completed in 420 ms. The manager continu
 I then ran all tests using cargo test --all-targets.
 Results: 20 passed, 0 failed, 1 ignored
 
+After fixing the issues I ran the program using cargo run --release to see the improved performance.
+Results: 
+Completed jobs: 1000/1000
+Total completion time: 40.58 seconds
+Average wait time: 10060.10 ms
+Average turnaround time: 10269.48 ms
+Peak reserved slots: 8/8
+Peak budget: 100/100
+Final reserved slots: 0
+Final budget: 0
+
+The original run was 201.01 seconds, so there is a major improvement in performance.
+
+I also ran the comparison test using: 
+cargo test --release compare_solution_with_baseline -- --ignored --nocapture
+
+Results: 
+Baseline: 42.718 seconds
+Solution: 42.692 seconds
+Time saved: 0.06%
+Test result: Passed
+
+Both the baseline and solution are significantly faster than before because they benefit from the shared fixes, though the solution is still close to the performance of the baseline.
+
 # 3. Discourse
 
 The problem was that the manager was treating an empty queue as a sign that there were no more jobs coming. By checking whether the producer is done, the manager can now determine when it is actually safe to shut down.
@@ -248,4 +272,27 @@ We can now run the comparison test next to see how much the fixes have improved 
 I learned that an empty queue does not always mean that a program is done working, especially when jobs are being submitted over time.
 
 I also learned that the conditions used to shut down a multithreaded program are important because stopping too early can result in jobs not being completed.
+
+
+## Cycle 5 - Optimization
+
+# 0. Perplexity
+
+
+
+# 1. Comprehension
+
+
+
+# 2. Engagement
+
+
+
+# 3. Discourse
+
+
+
+# 4. Reflection
+
+
 
