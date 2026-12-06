@@ -341,3 +341,19 @@ fn budget_never_exceeded() {
     assert_eq!(result.counters.cpu_reserved, 0);
     assert_eq!(result.counters.workers_reserved, 0);
 }
+
+#[test] // test for early termination
+fn manager_survives_idle_periods() {
+    let result = run_tasks(
+        tasks(5, 10),
+        Duration::from_millis(100),
+    );
+
+    assert_eq!(result.counters.arrived, 5);
+    assert_eq!(result.counters.dispatched, 5);
+    assert_eq!(result.counters.started, 5);
+    assert_eq!(result.counters.completed, 5);
+    assert_eq!(result.tasks.len(), 5);
+    assert_eq!(result.counters.cpu_reserved, 0);
+    assert_eq!(result.counters.workers_reserved, 0);
+}

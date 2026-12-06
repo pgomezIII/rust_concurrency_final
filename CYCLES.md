@@ -185,3 +185,67 @@ The test results show that the manager now waits until enough budget becomes ava
 I learned that reserving resources at the correct time is important when working with multiple threads. Even if the program keeps track of the budget, it can still exceed the limit if the budget is reserved too late.
 
 I also learned that fixing one problem can reveal another problem that was not that noticeable before. Running tests before and after a change helps to identify and fix problems separately.
+
+
+## Cycle 4 - Terminating Issue
+
+# 0. Perplexity
+
+We still had some tests failing after fixing the budget issue, those failed tests werer due to the note that the program shuts down during small idle times instead of when all jobs are completed.
+
+# 1. Comprehension
+
+Looking at the remaining failed tests I noticed that the program would complete the first job and then shut down. This was happening when the time between job arrivals was longer than the time it took to execute a job.
+
+According to CLIENT.md, the manager should continue running during periods when there are no jobs waiting.
+
+# 2. Engagement
+
+--Attempt 1--
+
+I looked through the should_stop function in solution.rs to understand how the program decides when to shut down.
+
+The original function checks whether the queue is empty and whether the producer is done or all the jobs that have arrived so far are done.
+
+--Consultation 1--
+
+I asked ChatGpt about the conditions in the should_stop function and compared them to the requirements in CLIENT.md.
+
+I learned that completing all the jobs that have arrived does not mean that you are done and can quit, the manager should only stop when the queue is actually empty and the producer is done submitting jobs.
+
+--Implementation 1--
+
+I added a new test called manager_survives_idle_periods to tests.rs.
+
+The test creates five jobs that arrive 100ms apart and take 20 ms each to execute. The purpose of this test is to make sure that the manager continues running during idle periods, completes all five jobs, and releases all reserved resources at the end.
+
+--Attempt 2--
+
+I changed the should_stop function so that the manager only stops when the queue is empty and the producer is done submitting jobs.
+
+I removed the condition that checked whether all the jobs that had arrived so far were completed since more jobs could still arrive later.
+
+--Implementation 2--
+
+After making the changes, I ran the new test using:
+cargo test manager_survives_idle_periods -- --nocapture
+
+The test passed, and all five jobs were completed in 420 ms. The manager continued running during the idle periods instead of shutting down after the first job.
+
+I then ran all tests using cargo test --all-targets.
+Results: 20 passed, 0 failed, 1 ignored
+
+# 3. Discourse
+
+The problem was that the manager was treating an empty queue as a sign that there were no more jobs coming. By checking whether the producer is done, the manager can now determine when it is actually safe to shut down.
+
+All original tests and three new tests now pass, except for the comparision test which is ignored.
+
+We can now run the comparison test next to see how much the fixes have improved the overall performance of the system and see if we can improve further.
+
+# 4. Reflection
+
+I learned that an empty queue does not always mean that a program is done working, especially when jobs are being submitted over time.
+
+I also learned that the conditions used to shut down a multithreaded program are important because stopping too early can result in jobs not being completed.
+
