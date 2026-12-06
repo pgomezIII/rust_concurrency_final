@@ -70,7 +70,7 @@ After running the tests and comparing the performance, I now have a better under
 I learned that just because the program completes all its jobs does not mean it is working correctly or efficiently. Running the original program before making any changes gives me something to compare against as I fix the issues.
 
 
-## Cycle 2
+## Cycle 2 - Concurrency Issue
 
 # 0. Perplexity
 
@@ -121,6 +121,8 @@ After: 37 ms
 Time reduction: 77.16%
 Test result: Passed
 
+I also ran cargo test --all-targets to make sure the changes did not cause any previously passing tests to fail.
+
 # 3. Discourse
 
 The issue was that the mutex was being held for longer than necessary. Since the mutex was basically locked during job execution the other workers could not receive their own jobs.
@@ -132,3 +134,54 @@ The new test confirms the issue as well as the fix and improved completion time.
 # 4. Reflection
 
 I learned that just because multiple threads are created does not mean they will execute concurrently. The way mutexes are used can affect how much work the threads are able to do at the same time. Limiting how long the mutex is locked is also important as for this system, we need them to only receive a job, not the full execution of it. Also adding a test before making changes to the code is useful by helping confirm the problem as well as seeing the fix and changes after resolving the problem.
+
+
+
+## Cycle 3 - Budget Issue
+
+# 0. Perplexity
+
+After fixing the worker concurrency issue, I noticed that the program was allowing jobs to exceed the maximum budget of 100. This is the next problem to figure out and solve.
+
+# 1. Comprehension
+
+Looking at the failed test output we saw that there were multiple jobs, each costing 35 units, that were being dispatched, which resulted in the budget exceeded the limit up to 245. Also before execution of the jobs, the budget would remain at 0 when they were dispatched.
+
+# 2. Engagement
+
+--Attempt 1--
+
+I looked through the on_dispatch and on_start functions in solution.rs to understand the budget and how it is being reserved for the jobs. The functions would reserve a worker slot when dispatched but did not reserved the budget until execution.
+
+--Consultation 1--
+
+I asked ChatGPT why reserving the budget when a job starts causes a problem. I learned that multiple jobs could be dispatched before the workes start executing. This is where the issue is becuased the budgets are not yet reserved, which makes the manager think there is still enough budget available. To fix this we need to reserve the budget at the time of dispatch instead of execution.
+
+--Implementation 1--
+
+I added a new test called budget_never_exceeded to tests.rs. This test is to make sure that all eight jobs are completed, the budget never exceeds 100, and all reserved resources are released once the jobs are finished.
+
+I also moved the budget reservation and peak budget calculation from the on_start function to the on_dispatch function. The on_start function now only keeps track of how many jobs have started.
+
+--Attempt 2--
+
+I ran the new test using: cargo test budget_never_exceeded -- --nocapture
+
+The test passed. The manager only allowed two jobs costing 35 units to be reserved at a time. The highest budget usage was 70, and all eight jobs were completed in around 87 ms.
+
+I then ran all tests using cargo test --all-targets.
+Results: 16 passed, 3 failed, 1 ignored.
+
+Four previously failing tests now pass.
+
+# 3. Discourse
+
+The problem was that the budget was being reserved too late. Moving the budget reservation to the on_dispatch function allows the manager to keep track of the resources that are already assigned, even if the workers have not started executing their jobs. 
+
+The test results show that the manager now waits until enough budget becomes available before dispatching another job.
+
+# 4. Reflection
+
+I learned that reserving resources at the correct time is important when working with multiple threads. Even if the program keeps track of the budget, it can still exceed the limit if the budget is reserved too late.
+
+I also learned that fixing one problem can reveal another problem that was not that noticeable before. Running tests before and after a change helps to identify and fix problems separately.

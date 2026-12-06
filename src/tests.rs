@@ -326,3 +326,18 @@ fn workers_execute_concurrently() {
 
     assert!(overlap, "Workers are not executing concurrently");
 }
+
+#[test] //Test to see if budget exceeds limit
+fn budget_never_exceeded() {
+    let result = run_tasks(tasks(8, 35), Duration::ZERO);
+
+    assert_eq!(result.counters.completed, 8);
+
+    assert!(
+        result.counters.peak_cpu <= 100,
+        "Maximum budget exceeded"
+    );
+
+    assert_eq!(result.counters.cpu_reserved, 0);
+    assert_eq!(result.counters.workers_reserved, 0);
+}
