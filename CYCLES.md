@@ -563,6 +563,26 @@ Finally, I experimented with first-fit, best-fit, and Longest Job First scheduli
 
 The final implementation completed all 1000 jobs, respected the resource limits, and passed all the tests.
 
+--Peer Comparison--
+
+After reviewing the solutions of two of my classmates, I noticed that we identified similar problems with worker locking, budget reservation, and premature termination. However, we took different approaches to improving the scheduling performance.
+
+Tommy's solution prioritized longer CPU jobs while reserving budget space for expensive jobs. This approach helped prevent smaller jobs from continuously using the available budget and delaying larger jobs. The final benchmark showed a 5.65% improvement over the baseline.
+
+Bruno's solution combined longest-first, FIFO, and cheapest-first scheduling. Instead of relying on a single scheduling algorithm, the solution used FIFO as a fallback and selected cheaper jobs under certain conditions. This approach showed an average improvement of 3.13% across four benchmark runs.
+
+My solution used best-fit scheduling, which prioritizes the job with the highest resource cost that fits within the available resources. My final comparison showed a 7.27% improvement, with an average improvement of 3.55% across four benchmark runs.
+
+| Solution    | Scheduling Method | Performance Improvement |
+----------------------------------------------------------
+| My solution | Best-fit          | 3.55% average |
+| Tommy       | Reserved CPU capacity | 5.65% |
+| Bruno       | Longest-first, FIFO, and cheapest-first | 3.13% average |
+
+Comparing these solutions helped me understand that there are multiple ways to improve scheduling performance. I found it interesting that both classmates experimented with more complex scheduling methods, while my final solution relied on a single scheduling approach.
+
+Since we used separately generated workloads, the results cannot be directly compared to determine which solution is better. However, all three approaches demonstrated improvements over their respective baselines.
+
 # 4. Reflection
 
 This project helped me gain a better understanding of concurrency, synchronization, resource management, and scheduling.
@@ -576,3 +596,5 @@ Experimenting with different scheduling algorithms showed me that an approach th
 Using the cycle process allowed me to break the project into smaller problems instead of trying to fix everything at once. Consulting ChatGPT also helped me understand the issues, explore possible solutions, and develop tests to verify the changes.
 
 Overall, I was able to resolve the original issues and significantly improve the performance of the program while meeting the client's requirements.
+
+Reviewing my classmates' solutions also helped me understand that there is not always one correct approach to improving performance. Although we fixed similar problems, we experimented with different scheduling methods. If I were to continue working on this project, I would explore combining scheduling algorithms or reserving budget space for larger jobs to see if either approach could improve my solution further.
